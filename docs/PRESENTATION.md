@@ -1,6 +1,6 @@
 # Presentation outline (Issue #21)
 
-**Monday 1 December 2026 · 10-minute limit.** Each member presents one part and states the **one number** they explain (readiness checklist item 15). Presenter names are filled in by the members themselves.
+**Thursday 3 December 2026 · 10-minute limit.** Each member presents one part and states the **one number** they explain (readiness checklist item 15). Presenter names are filled in by the members themselves.
 
 ## 10-minute version (proposed, for Aponce0003 and the team to adjust)
 

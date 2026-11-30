@@ -1,6 +1,6 @@
 # IDS Capstone Report: reproducing a stacking ensemble on UNSW-NB15
 
-> **Draft, updated 2026-11-19.** All measured numbers come from saved, re-runnable runs under `results/`. Method choices marked *proposed* still need team approval (`docs/DEVIATIONS.md`, Issue #5); changing one is a config edit and a re-run. Sections are to be split among members and rewritten in their own words before submission.
+> **Draft, reviewed 2026-11-30.** All measured numbers come from saved, re-runnable runs under `results/`. Method choices marked *proposed* still need team approval (`docs/DEVIATIONS.md`, Issue #5); changing one is a config edit and a re-run. Sections are to be split among members and rewritten in their own words before submission.
 
 Number labels: `paper-reported` · `derived` (arithmetic on paper numbers) · `measured (results/...)` · `unverified`.
 

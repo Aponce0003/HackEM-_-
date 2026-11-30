@@ -1,0 +1,3 @@
+# Pull requests into main need a review from the code owner (joromanii) before they merge.
+# joromanii, as admin, can bypass this for their own PRs. Branch protection set 2026-11-30.
+* @joromanii

@@ -1,8 +1,10 @@
 # Presentation outline (Issue #21)
 
-**Monday 1 December 2026 · 10-minute limit.** Each member presents one part and states the **one number** they explain (readiness checklist item 15). Presenter names are filled in by the members themselves.
+**Tuesday 1 December 2026 · 10-minute limit.** Each member presents one part and states the **one number** they explain (readiness checklist item 15). Presenter names are filled in by the members themselves.
 
-## 10-minute version (proposed, for Aponce0003 and the team to adjust)
+## 10-minute version (approved by Aponce0003 in PR #28, 2026-11-24; the team can still adjust)
+
+**Slide deck (draft):** https://claude.ai/artifact/7dUdrhCngi3MPRgj9UqVaK: the 10 slides below plus 2 backup slides, with the six figures and speaker notes. It's private until the repo owner shares it from the deck's Share menu, and it exports to PowerPoint or PDF for the offline copy. **Speaker notes:** [`docs/SPEAKER_NOTES.md`](SPEAKER_NOTES.md).
 
 10 slides, **9:00 of talking** plus 1:00 of buffer for slide changes and the hand-offs between speakers. Three parts of about 3 minutes, one per member. Every number is from `docs/REPORT.md` and its results files.
 

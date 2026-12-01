@@ -1,9 +1,9 @@
-# Part B — Results rehearsal notes (draft)
+# Part B — Results presenter notes
 
-**Presenter:** To be confirmed by the team  
+**Presenter:** Aaron (confirmed by Aaron; coordinate final order with Jomar and Eli)  
 **Slides:** 5–7  
 **Target time:** 3 minutes 15 seconds  
-**Status:** Practice notes only; personalize the wording before presenting.
+**Status:** Presenter draft; align wording with the final shared slide deck.
 
 ## Slide 5 — Headline result (about 1:15)
 
@@ -50,4 +50,4 @@ Our recall was 98.21%, which means we detected most of the attack records. Howev
 - The **27.90% false positive rate** is FP / (FP + TN): the share of actual normal records incorrectly flagged, not the share of all alerts that were false.
 - Do not say limited time or resources caused the accuracy gap; that has not been established by our tests.
 - All method choices in `docs/DEVIATIONS.md` are still marked proposed pending team approval.
-- This section is a rehearsal draft. Confirm the presenter assignment and align wording with the final slide deck.
+- Check that the final slides use the same metrics and definitions before presenting.

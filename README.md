@@ -44,6 +44,8 @@ python3.11 -m venv .venv
 
 `reproduce.py` writes everything to `results/reproduce/<date>_<time>/` and ends with **REPRODUCED** if your headline metrics are identical to ours. Figures for the report and slides: [`results/figures/2026-11-19_figures/figures.md`](results/figures/2026-11-19_figures/figures.md).
 
+**Live demo** (for the presentation): `scripts/train_and_save.py` saves the headline model after checking it scores 0.8648 again, then `scripts/live_demo.py` replays test records through it at http://127.0.0.1:8000 (runbook §9).
+
 Put the UNSW-NB15 training and testing CSVs in `~/Downloads/UNSW-NB15/` first (runbook §3), or change `data_dir` in [configs/run.toml](configs/run.toml). Pinned versions: [requirements.txt](requirements.txt) (direct) and [requirements-lock.txt](requirements-lock.txt) (full `pip freeze`).
 
 **Not pinned:** the macOS version, the Homebrew Python build and CPU type; each run records them in its `run_meta.json`. The Python 3.11 setup reproduced every CSV of the earlier (superseded) CIC-IDS2017 audit byte for byte: measured ([`results/inventory/2026-11-04_audit/compare_to_2026-11-02_audit.csv`](results/inventory/2026-11-04_audit/compare_to_2026-11-02_audit.csv)).

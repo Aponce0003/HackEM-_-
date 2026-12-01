@@ -1,56 +1,60 @@
 # Speaker notes (Issue #21)
 
-Draft scripts for the 10-minute presentation on **Tuesday 1 December 2026**, one per slide. The same notes are in the slide deck's presenter view. Each member picks a part and rewrites their lines in their own words; read the key number aloud. Lines in [brackets] are for you to fill in.
+Draft scripts for the 10-minute presentation on **Thursday 3 December 2026**, one per slide. The same notes are in the slide deck's presenter view. Each member picks a part and rewrites their lines in their own words; read the key number aloud. Lines in [brackets] are for you to fill in.
 
-Deck: https://claude.ai/artifact/7dUdrhCngi3MPRgj9UqVaK (private until the owner shares it). Plan and timings: `docs/PRESENTATION.md`.
+Deck: https://claude.ai/artifact/7dUdrhCngi3MPRgj9UqVaK (private until the owner shares it). Plan and timings: `docs/PRESENTATION.md`. Live demo: `scripts/live_demo.py` (see `docs/wiki/Runbook.md`).
 
-## Part A — slides 1–4 (3:00)
+## Part A — slides 1–4 (2:45)
 
-**1. Title and the claim**
+**1. Hook: the paper's claim**
 
-PART A (about 0:45). Hi, we’re Team HackEM. The paper we picked, Rajagopal and colleagues, 2020, says a stacking ensemble — random forest, KNN and logistic regression combined by an SVM — reaches 0.94 accuracy on the UNSW-NB15 test set. That’s their Table 4. Our job was to rebuild their method from the paper alone and see what we actually get. Key number: 0.94, the paper’s claim.
+PART A, [Part A presenter] (about 0:40). Hey everyone, we’re Team HackEM. Quick question: if someone told you an AI could look at network traffic and spot hackers with 94% accuracy — would you trust it? A 2020 paper by Rajagopal and colleagues says exactly that: their model gets 0.94 accuracy on a famous dataset called UNSW-NB15. That’s their Table 4. Our job: rebuild it ourselves using only what the paper says, and see if we get the same number. Hold on to that question mark — we’ll fill it in. Key number: 0.94, the paper’s claim.
 
-**2. The data**
+**2. The test data**
 
-PART A (about 0:45). We picked this paper because the data is public and fixed: UNSW-NB15 has official training and test files, and the paper lists the exact counts in its Table 1. We downloaded the official files and checked them: 175,341 training records, 82,332 test records, and all 10 classes match the paper exactly. So any difference we find is not because we used different data. Key number: 82,332 test records, the same set the paper scored on.
+PART A (about 0:40). First, the data. UNSW-NB15 is a public dataset of network connections — each row is one connection, labelled normal or attack, like a DoS or an exploit. There’s an official training file the model learns from, 175,341 rows, and an official test file it’s graded on, 82,332 rows. We checked every count against the paper’s Table 1 and all 10 traffic types match exactly. So if our answer is different, it’s not because we used different data. Key number: 82,332 test connections.
 
-**3. The method**
+**3. The model: three detectives and a judge**
 
-PART A (about 0:45). Here’s the method. We take the paper’s 11 features, prepare them — fitted on training data only, so nothing leaks from the test set — and train three base models: random forest, KNN and logistic regression, with the settings from the paper’s Table 3. An SVM then learns to combine their predictions. The paper leaves 19 choices out, like how to scale the data, so we wrote each one down instead of guessing silently. Key number: 19 unstated choices, all logged.
+PART A (about 0:50). Here’s the model, and it’s simpler than it sounds. Think of three detectives looking at the same 11 clues. A random forest, which is a big group of decision trees. KNN, which asks “which past connections look most like this one?” And logistic regression, a simple scoring formula. Each one votes: attack or not. Then a judge — an SVM — learns how much to trust each detective and makes the final call. That’s called a stacking ensemble. We used the exact settings from the paper’s Table 3. But the paper leaves details out, like how to scale the numbers, so we logged 19 choices we had to make rather than quietly guessing. Key number: 19 logged choices.
 
-**4. Baseline first**
+**4. Warm-up: simple models**
 
-PART A (about 0:45). Before the full model, we scored simple baselines on the same test set. Always guessing “attack” gets 0.55, because 55% of test records are attacks. Random forest alone already gets 0.8675. That’s important: it means the stacking step on top doesn’t add anything on this data. I’ll hand over to [Part B presenter] for the main result. Key number: 0.8675, random forest alone.
+PART A (about 0:35). Before trusting the full model, we tried simple versions on the same test set. Just guessing “attack” every time gets 0.55, because 55% of the test set is attacks — that’s the floor. A random forest on its own gets 0.8675. The full team of three plus the judge gets 0.8648. So on this data, the stacking step doesn’t add accuracy. Hold that thought — now [Part B presenter] will show you the big reveal. Key number: 0.8675, random forest alone.
 
-## Part B — slides 5–7 (3:15)
+## Part B — slides 5–7 (2:30)
 
-**5. Headline result**
+**5. The plot twist: 0.8648**
 
-PART B (about 1:15). Here’s the headline. The paper reports 0.94 accuracy; built as the paper describes, we get 0.8648 on the same 82,332 test records. Orange is the paper, blue is us. We actually catch more attacks — recall 0.98 against 0.93 — but our precision and false alarm rate are much worse. The false alarm rate is the big one: 27.9% for us against 5.2% in the paper — and the paper’s own counts actually give 4.4%, so even its 5.2% doesn’t add up. Key number: 0.8648.
+PART B, [Part B presenter] (about 0:50). So — the question mark from the start. The paper says 0.94. Built exactly the way the paper describes, on the exact same 82,332 test connections, we get 0.8648. That’s a big gap. And it’s interesting where it comes from: we actually catch MORE attacks than the paper — 98% versus 93%. But when our model raises an alarm, it’s wrong much more often. Our false alarm rate is 27.9%; the paper’s is 5.2%. Fun detail: if you compute the paper’s false alarm rate from its own counts, you get 4.4%, not 5.2% — so even the paper doesn’t fully add up. Key number: 0.8648.
 
-**6. Confusion counts**
+**6. Where the points go: false alarms**
 
-PART B (about 0:45). This shows where the accuracy goes. We miss fewer attacks than the paper — 810 against 2,797 — but we flag 10,322 normal records as attacks, against the paper’s 1,635. That single row is most of the gap. Key number: 10,322 normal records flagged.
+PART B (about 0:40). Here’s exactly where the points go. Orange is the paper, blue is us. We miss fewer attacks: 810 versus their 2,797. But we flag 10,322 normal connections as attacks — the paper only flags 1,635. That one number is most of the gap. Imagine being the security analyst getting ten thousand fake alerts. So the real question is: why is our model so jumpy about normal traffic? Key number: 10,322 false alarms.
 
-**7. What we ruled out**
+**7. Suspects cleared**
 
-PART B (about 1:15). Is the gap just bad luck or our choices? We checked. Six different random seeds all land between 0.8647 and 0.8662. Three other ways of preparing the data, which the paper didn’t specify, all give about 0.864 to 0.865. Removing test rows that are copies of training rows gives 0.8603. And when we cross-validate on the training data the way the paper’s Table 5 does, we score 0.9619 — higher than their 0.9285. So on the training data our model isn’t weaker, though that cross-validation number is a little optimistic because the training file has many duplicate rows. Handing over to [Part C presenter]. Key number: a standard deviation of only 0.0006 across seeds.
+PART B (about 1:00). Before blaming the paper, we checked whether it was our fault. Was it bad luck? We reran with six different random seeds: every run lands between 0.8647 and 0.8662. Was it how we prepared the data? We tried three other reasonable ways — same result, about 0.864. Was it duplicate rows leaking between training and test? Removing those gives 0.8603, basically the same. Is our model just weaker? On the training data, using 10-fold cross-validation like the paper’s Table 5, we score 0.9619 — higher than the paper’s 0.9285, though ours is a little optimistic because the training file has many duplicates. So the model isn’t broken. The gap only shows up on the test set. Over to [Part C presenter] for the clue. Key number: six seeds all within 0.0016 of each other (0.8647 to 0.8662).
 
-## Part C — slides 8–10 (2:45)
+## Part C — slides 8–10 (3:15, includes the live demo)
 
-**8. Where the false alarms are**
+**8. The clue: sttl = 254**
 
-PART C (about 1:15). So where do the false alarms come from? 87.4% of them are normal records with one value of a feature called sttl, the time-to-live: 254. In the training file, records with sttl 254 are about 90% attacks. In the test file, normal traffic with 254 doubles, from 20% to 41% of normal records — and most of those get flagged as attacks. We want to be careful: this shows where the errors concentrate, not a proven cause, and the paper used the same files, so we can’t say how they reached 0.94. Key number: 87.4%.
+PART C, [Part C presenter] (about 1:00). Here’s the clue. Every packet carries a number called sttl, its “time to live”. In the training data, when sttl is 254, it’s an attack 90% of the time. So 254 looks like a red flag. But in the test set, normal traffic with sttl 254 doubles — from 20% of normal connections to 41%. And that’s exactly where our errors pile up: 87.4% of all our false alarms have sttl 254. About 60% of normal connections at 254 get flagged. We want to be honest: this shows where the errors concentrate, it doesn’t prove the cause, and since the paper used the same files, we still can’t say how they reached 0.94. But you can see it happen live — let me show you. Key number: 87.4%.
 
-**9. It reproduces**
+**9. LIVE demo**
 
-PART C (about 0:45). Everything you’ve seen comes from one command. It starts from the raw data files, audits them, trains the baseline and the stacking model, builds the comparison table, and checks the result matches our saved run. It finishes in about two and a half minutes and says REPRODUCED. [Play the 30-second clip here.] Key number: 147.6 seconds, start to finish.
+PART C (about 1:30, LIVE DEMO). Switch to the browser tab with the demo (start it before class: python scripts/live_demo.py). 1) Press Space to auto-play for about 10 seconds: “Each row is a real connection from the test set the model never trained on. Green is normal, red is attack. Here are the three detectives’ votes and the judge’s score.” Press Space to pause. 2) Press A: “Here’s an attack — all three detectives agree, the judge says attack.” 3) Press T two or three times: “Now the trap — normal traffic with sttl 254. Watch… it gets flagged as an attack. Records like this make up 87.4% of all our false alarms.” (Not every one gets flagged — about 60% do — so press T again if the first is correct, and say so.) 4) Point at the scoreboard: “It only counts the random records, not the ones I picked. And here’s our accuracy on the full test set versus the paper’s.” If the demo fails, skip it and say “the same model is in our saved results,” then go to the next slide. Key number: 0.8648, the same model live.
 
-**10. Limitations and takeaways**
+**10. The verdict**
 
-PART C (about 0:45). To wrap up: we only reproduced the UNSW-NB15 part, and the settings the paper didn’t state are our best proposals. What we found: 0.8648, not 0.94, and we ruled out luck, the preprocessing choices we tried, and a weaker model. [Say your team’s lesson here, in your own words.] Thank you — happy to take questions. Backup slides are after this one.
+PART C (about 0:45). So, the verdict. The paper claims 0.94. Using the same data and the method exactly as written, we get 0.8648 — and we showed it’s not luck, not our setup choices, and not a weaker model. Our false alarms pile up on one value, sttl 254. What we can’t say is how the paper got 0.94 — it doesn’t give enough detail. And we only tested one of their two datasets. [Say your team’s lesson here, in your own words.] Thanks — we’re happy to take questions. Backup slides follow.
 
 ## Backup slides (questions only)
+
+**Backup: it reproduces**
+
+BACKUP, for questions. If asked “how do we know it’s reproducible?”: everything comes from one command. It starts from the raw data files, audits them, trains the baseline and the stacking model, builds the comparison table, and checks the result matches our saved run. It finishes in about two and a half minutes and prints REPRODUCED. Key number: 147.6 seconds, start to finish.
 
 **Backup: 10-class results**
 

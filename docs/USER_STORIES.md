@@ -6,7 +6,7 @@ User stories for reproducing **Rajagopal et al. (2020), Table 4: a stacking ense
 
 **Roles:** **researcher** (a member building or running the reproduction) · **reviewer** (a member checking someone else's work) · **instructor** (Dr. Parra, grading against the readiness checklist) · **newcomer** (someone opening the repo or wiki for the first time) · **presenter** (a member presenting on presentation day).
 
-**Status** as of 2026-11-30: Done · In review · In progress · Not started · Blocked.
+**Status** as of 2026-12-01: Done · In review · In progress · Not started · Blocked.
 
 **Team** marks stories that need every member, or someone other than the author. Owners are recorded on the GitHub issue; this file only notes when assignments were made and by whom (M1-12).
 
@@ -94,10 +94,12 @@ Dr. Parra asks for user stories to be kept consistently. Our rule:
 | M5-4 | As the **team**, I want an accurate contribution table, so that each member is credited for real work. | Each row in the README's Individual Contribution Summary Table is backed by commits, issues, PRs or documents with that person's name. Points and percentages agreed by the team. | #11 | 11 | Not started (*Team*) |
 | M5-5 | As the **instructor**, I want a clean project board, so that I can see what was done, in progress or dropped. | Every card is closed, in progress with a reason, or dropped with a note. | #11, #13 | 12 | Not started |
 | M5-6 | As a **reviewer**, I want a final check from a fresh clone, so that we submit only what works. | Someone reruns the pipeline from a clean clone, checks each reported number against its file, checks links, and records what passed and what's unverified. | #12 | 3, 6, 9 | Not started (*Team*) |
-| M5-7 | As the **team**, I want a timed dry run of the presentation, so that we finish within the limit without cutting results. | At least one full run-through inside the time limit with the results section intact; the time is recorded. | #21 | 13 | 10-minute plan proposed 2026-11-23 for the 1 December presentation (10 slides, 9:00 + 1:00 buffer, `docs/PRESENTATION.md`); team to adjust; dry run not started (*Team*) |
+| M5-7 | As the **team**, I want a timed dry run of the presentation, so that we finish within the limit without cutting results. | At least one full run-through inside the time limit with the results section intact; the time is recorded. | #21 | 13 | Plan approved by Aponce0003 (PR #28); draft slide deck built 2026-11-29 (10 slides + 2 backup, figures, speaker notes) for Tuesday 1 December; redesigned 2026-12-01 (10 slides incl. a live demo + 3 backup) for the new date, Thursday 3 December; dry run not started (*Team*) |
 | M5-8 | As a **presenter**, I want a demo fallback that works offline, so that a network or laptop problem doesn't stop the demo. | A recorded video or screenshots of the pipeline running play from the presentation machine with no network. | #22 | 14 | Not started |
-| M5-9 | As each **team member**, I want to know my section and the one number I explain, so that everyone presents confidently. | A list maps each member to a section and a number, confirmed by each member in the dry run. | #21 | 15 | Three parts of about 3 minutes proposed (A: slides 1–4, B: 5–7, C: 8–10), each with key numbers; members choose their part (*Team*) |
+| M5-9 | As each **team member**, I want to know my section and the one number I explain, so that everyone presents confidently. | A list maps each member to a section and a number, confirmed by each member in the dry run. | #21 | 15 | Three parts proposed (A: slides 1–4, B: 5–7, C: 8–10) with draft scripts and one key number each in `docs/SPEAKER_NOTES.md`; members choose their part and rewrite their lines (*Team*) |
 | M5-10 | As the **team**, we want every pull request checked by the method-reviewer before it's opened, so that wrong numbers or unlogged choices are caught early. | Each PR description includes the reviewer's verdict, its 9-check table and what was fixed. | #11, #12 | 2, 7, 8 | Done for PRs #15, #16, #17, #19, #23, #24, #25; PR #18 (docs only) was opened without one. Continues for every PR |
+| M5-11 | As a **presenter**, I want a live demo of the real model judging test traffic, so that the audience sees how stacking decides and where it goes wrong. | `scripts/train_and_save.py` saves the headline model only after its test metrics equal `results/runs/2026-11-15_stacking_binary_seed42/metrics.csv`; `scripts/live_demo.py` refuses to start otherwise, runs offline on 127.0.0.1, draws records from the test file without filtering, and shows base-model votes, the SVM score, the true label and a running scoreboard. Runbook §9. | #21, #22 | 13, 14 | Built 2026-12-01: identical to the headline run (`results/runs/2026-12-01_live_model_seed42/`); tested in a browser by joromanii's session; a teammate still runs it on the presenting laptop (*Team*) |
+| M5-12 | As the **audience**, I want slides that tell the result as a clear story in plain words, so that I stay engaged and understand the finding without ML background. | Same numbers and sources as before (each slide footer cites its results file); plain labels ("false alarms", "attacks caught"); one idea per slide; a live demo slide; speaker notes in `docs/SPEAKER_NOTES.md` match the deck; fits 10:00 with buffer. | #21 | 13, 15 | Redesigned 2026-12-01 (dark theme, detective-story arc, 8:30 of talking); members rewrite their lines and time it in the dry run (*Team*) |
 
 ---
 
@@ -117,6 +119,6 @@ Dr. Parra asks for user stories to be kept consistently. Our rule:
 | 10 README front door | M1-6, M5-3 |
 | 11 Contribution table | M1-4, M1-10, M1-12, M1-13, M1-14, M5-4 |
 | 12 Board clean | M1-6, M1-11, M1-13, M1-14, M5-5 |
-| 13 Dry run within time | M4-10, M5-7 |
-| 14 Offline demo fallback | M5-8 |
-| 15 Each member knows their part | M1-8, M1-12, M5-9 |
+| 13 Dry run within time | M4-10, M5-7, M5-11, M5-12 |
+| 14 Offline demo fallback | M5-8, M5-11 |
+| 15 Each member knows their part | M1-8, M1-12, M5-9, M5-12 |

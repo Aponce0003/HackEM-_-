@@ -92,6 +92,22 @@ for v in log1p minmax_notransform hashing; do .venv/bin/python scripts/run_model
 
 Writes `results/comparison/<today>_table4/comparison.md`.
 
+## 9. Live demo for the presentation (optional, about 2.5 minutes once)
+
+Train the headline model once and save it. The script checks that the saved model scores exactly like our headline run (0.8648) and exits with an error otherwise:
+
+```bash
+.venv/bin/python scripts/train_and_save.py
+```
+
+It writes `models/stacking_seed42.joblib` (ignored by git, because it's built from the data) and a run folder `results/runs/<today>_live_model_seed42/`. Then start the demo:
+
+```bash
+.venv/bin/python scripts/live_demo.py
+```
+
+Open http://127.0.0.1:8000 in a browser. It only listens on your own computer and needs no internet. The page replays records from the official test file through the model and shows each base model's vote, the SVM's score, the true label and a running scoreboard. Keys: Space auto-play, N next, A an attack, F normal traffic, T normal traffic with `sttl` = 254. The demo refuses to start if the saved model didn't match the headline run or the model file changed since it was checked. Stop it with Ctrl+C.
+
 ## Rules to remember
 
 - Every script writes a **new** results folder and refuses to overwrite one.

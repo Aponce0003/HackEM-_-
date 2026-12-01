@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live IDS Demo</title>
+<style>
+  :root {
+    --bg: #0b0f17; --panel: #131a26; --panel2: #1a2333; --line: #263248;
+    --text: #e8edf6; --muted: #8b97ad; --attack: #ff4d5e; --normal: #22c98a;
+    --ours: #4b9cff; --paper: #ff8a4c; --warn: #ffc24b;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  header { display: flex; align-items: center; gap: 16px; padding: 16px 28px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .logo { font-weight: 800; letter-spacing: .08em; font-size: 20px; display: flex; align-items: center; gap: 10px; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--normal); box-shadow: 0 0 12px var(--normal); animation: pulse 1.6s infinite; }
+  @keyframes pulse { 50% { opacity: .35; } }
+  .chip { font-size: 13px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; }
+  .chip.ok { color: var(--normal); border-color: #1d5a45; }
+  .spacer { flex: 1; }
+  main { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 20px; padding: 20px 28px 28px; }
+  @media (max-width: 960px) { main { grid-template-columns: 1fr; padding: 16px; } header { padding: 12px 16px; } }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 22px; }
+  h2 { margin: 0 0 14px; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  .verdict { text-align: center; padding: 26px 10px 18px; border-radius: 14px; background: var(--panel2); transition: box-shadow .3s, background .3s; }
+  .verdict .word { font-size: clamp(56px, 9vw, 110px); font-weight: 900; letter-spacing: .04em; line-height: 1; }
+  .verdict.attack { box-shadow: inset 0 0 0 2px var(--attack), 0 0 40px rgba(255,77,94,.25); }
+  .verdict.attack .word { color: var(--attack); }
+  .verdict.normal { box-shadow: inset 0 0 0 2px var(--normal), 0 0 40px rgba(34,201,138,.2); }
+  .verdict.normal .word { color: var(--normal); }
+  .verdict .sub { margin-top: 12px; font-size: 20px; }
+  .verdict .sub b.ok { color: var(--normal); } .verdict .sub b.bad { color: var(--warn); }
+  .flash { animation: flash .45s; } @keyframes flash { from { transform: scale(.97); opacity: .4; } }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 6px; }
+  button { font: inherit; font-weight: 700; color: var(--text); background: var(--panel2); border: 1px solid var(--line);
+           border-radius: 10px; padding: 10px 16px; cursor: pointer; }
+  button:hover { border-color: var(--ours); }
+  button.primary { background: var(--ours); border-color: var(--ours); color: #061224; }
+  button.trick { border-color: var(--warn); color: var(--warn); }
+  kbd { font-family: var(--mono); font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; margin-left: 6px; }
+  button.primary kbd { color: #061224; border-color: rgba(6,18,36,.5); }
+  .how { display: grid; grid-template-columns: 1fr auto 1fr; gap: 14px; align-items: center; margin-top: 18px; }
+  .bars .bar { margin: 8px 0; }
+  .bar .lab { display: flex; justify-content: space-between; font-size: 14px; color: var(--muted); }
+  .track { height: 10px; background: var(--panel2); border-radius: 6px; overflow: hidden; margin-top: 4px; }
+  .fill { height: 100%; width: 0; background: var(--attack); border-radius: 6px; transition: width .4s; }
+  .arrow { font-size: 30px; color: var(--muted); }
+  .svm { text-align: center; background: var(--panel2); border-radius: 12px; padding: 14px; }
+  .svm .big { font-size: 28px; font-weight: 800; font-family: var(--mono); }
+  .small { font-size: 13px; color: var(--muted); }
+  .feats { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 18px; }
+  .feat { background: var(--panel2); border-radius: 10px; padding: 8px 10px; }
+  .feat .k { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .feat .v { font-family: var(--mono); font-size: 16px; font-weight: 700; overflow-wrap: anywhere; }
+  .feat.hot { box-shadow: inset 0 0 0 2px var(--warn); }
+  .score { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .stat { background: var(--panel2); border-radius: 12px; padding: 14px; }
+  .stat .n { font-size: 34px; font-weight: 900; font-variant-numeric: tabular-nums; }
+  .stat .l { font-size: 13px; color: var(--muted); }
+  .cmp { margin-top: 16px; }
+  .cmp .row { display: grid; grid-template-columns: 90px 1fr 64px; gap: 10px; align-items: center; margin: 8px 0; font-size: 14px; }
+  .cmp .track { height: 14px; margin: 0; }
+  .feed { margin-top: 18px; max-height: 300px; overflow: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+  th { text-align: left; color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; padding: 6px; }
+  td { padding: 6px; border-top: 1px solid var(--line); font-family: var(--mono); }
+  .tag { font-weight: 800; } .tag.a { color: var(--attack); } .tag.n { color: var(--normal); }
+  .try { margin-top: 20px; }
+  .try .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+  label { display: block; font-size: 12px; color: var(--muted); }
+  input, select { width: 100%; font: 15px var(--mono); color: var(--text); background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; margin-top: 3px; }
+  .note { font-size: 12px; color: var(--muted); margin-top: 14px; }
+  .err { color: var(--warn); }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><span class="dot"></span>LIVE IDS</div>
+  <span class="small">Stacking ensemble (random forest + KNN + logistic regression → SVM) · Rajagopal et al. 2020 method · UNSW-NB15</span>
+  <span class="spacer"></span>
+  <span class="chip" id="chipRows">loading…</span>
+  <span class="chip" id="chipCheck">checking model…</span>
+</header>
+
+<main>
+  <section class="panel">
+    <h2>Incoming record</h2>
+    <div class="verdict" id="verdict"><div class="word" id="word">READY</div><div class="sub" id="sub">Press <b>Next</b> or <b>Auto-play</b> to stream test records</div></div>
+
+    <div class="controls">
+      <button class="primary" id="btnPlay">▶ Auto-play<kbd>Space</kbd></button>
+      <button id="btnNext">Next record<kbd>N</kbd></button>
+      <button id="btnAttack">Show an attack<kbd>A</kbd></button>
+      <button id="btnNormal">Show normal traffic<kbd>F</kbd></button>
+      <button class="trick" id="btnTrick">The trap: normal with sttl = 254<kbd>T</kbd></button>
+    </div>
+
+    <div class="how">
+      <div class="bars">
+        <div class="small">Step 1 · three base models vote (chance of attack)</div>
+        <div class="bar"><div class="lab"><span>Random forest</span><span id="pRF">–</span></div><div class="track"><div class="fill" id="bRF"></div></div></div>
+        <div class="bar"><div class="lab"><span>KNN</span><span id="pKNN">–</span></div><div class="track"><div class="fill" id="bKNN"></div></div></div>
+        <div class="bar"><div class="lab"><span>Logistic regression</span><span id="pLR">–</span></div><div class="track"><div class="fill" id="bLR"></div></div></div>
+      </div>
+      <div class="arrow">→</div>
+      <div class="svm">
+        <div class="small">Step 2 · SVM combines the votes</div>
+        <div class="big" id="svm">–</div>
+        <div class="small">score above 0 → ATTACK<br>below 0 → NORMAL</div>
+      </div>
+    </div>
+
+    <div class="feats" id="feats"></div>
+    <div class="note" id="srcNote"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Scoreboard (random records only)</h2>
+    <div class="score">
+      <div class="stat"><div class="n" id="sSeen">0</div><div class="l">records checked</div></div>
+      <div class="stat"><div class="n" id="sAcc">–</div><div class="l">correct so far</div></div>
+      <div class="stat"><div class="n" id="sCaught" style="color:var(--attack)">0 / 0</div><div class="l">attacks caught</div></div>
+      <div class="stat"><div class="n" id="sFalse" style="color:var(--warn)">0 / 0</div><div class="l">false alarms (normal flagged as attack)</div></div>
+    </div>
+
+    <div class="small" style="margin-top:10px">Records you pick with A, F or T show in the feed but aren’t counted here.</div>
+    <div class="cmp">
+      <div class="small">Accuracy on the full test set (82,332 records)</div>
+      <div class="row"><span style="color:var(--paper)">Paper</span><div class="track"><div class="fill" id="cPaper" style="background:var(--paper)"></div></div><b id="vPaper">–</b></div>
+      <div class="row"><span style="color:var(--ours)">Our model</span><div class="track"><div class="fill" id="cOurs" style="background:var(--ours)"></div></div><b id="vOurs">–</b></div>
+      <div class="small">False alarm rate: paper <b id="fPaper" style="color:var(--paper)">–</b> · ours <b id="fOurs" style="color:var(--ours)">–</b></div>
+    </div>
+
+    <div class="feed">
+      <table><thead><tr><th>Row</th><th>Service</th><th>sttl</th><th>Model</th><th>Really</th><th></th></tr></thead><tbody id="feed"></tbody></table>
+    </div>
+  </section>
+
+  <section class="panel try" style="grid-column: 1 / -1">
+    <h2>Try your own record</h2>
+    <div class="grid" id="tryGrid"></div>
+    <div class="controls"><button class="primary" id="btnPredict">Predict</button><span class="small" id="tryOut" style="align-self:center"></span></div>
+    <div class="note">Prefilled with the median of each feature in the test file. Try changing <b>sttl</b> to 254 or 62 and predict again.</div>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+let info = null, timer = null;
+const st = { seen: 0, correct: 0, att: 0, caught: 0, norm: 0, falseA: 0 };
+const pct = x => (x * 100).toFixed(1) + '%';
+const fmt = v => typeof v === 'number' ? (Number.isInteger(v) ? v.toLocaleString() : (Math.abs(v) >= 1000 ? Math.round(v).toLocaleString() : +v.toPrecision(4))) : v;
+
+async function getJSON(url, opts) {
+  const r = await fetch(url, opts);
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || r.status);
+  return j;
+}
+
+async function init() {
+  try { info = await getJSON('/api/info'); }
+  catch (e) { $('chipCheck').textContent = 'server not reachable'; return; }
+  $('chipRows').textContent = info.test_rows.toLocaleString() + ' test records';
+  const c = $('chipCheck');
+  c.textContent = info.check.identical_to_reference ? '✓ model matches saved result' : '✗ model check failed';
+  c.classList.toggle('ok', info.check.identical_to_reference);
+  c.title = 'reference: ' + info.check.reference + ' · sha256 ' + info.check.model_sha256 + '…';
+  $('cPaper').style.width = pct(info.paper.accuracy); $('vPaper').textContent = info.paper.accuracy.toFixed(2);
+  $('cOurs').style.width = pct(info.measured.accuracy); $('vOurs').textContent = info.measured.accuracy.toFixed(4);
+  $('fPaper').textContent = pct(info.paper.far); $('fOurs').textContent = pct(info.measured.far);
+  $('srcNote').textContent = 'Ours: ' + info.measured.source + ' · Paper: ' + info.paper.source + '. Records come from the official test file, which the model never trained on.';
+  const g = $('tryGrid');
+  for (const f of info.features) {
+    const d = document.createElement('div');
+    const field = f.categorical
+      ? `<select id="in_${f.name}">${info.services.map(s => `<option${s === f.default ? ' selected' : ''}>${s}</option>`).join('')}</select>`
+      : `<input id="in_${f.name}" type="number" step="any" value="${f.default}">`;
+    d.innerHTML = `<label for="in_${f.name}"><b style="font-family:var(--mono);color:var(--text)">${f.name}</b> · ${f.plain}</label>${field}`;
+    g.appendChild(d);
+  }
+}
+
+function showVotes(r) {
+  const map = { rf: ['pRF', 'bRF'], knn: ['pKNN', 'bKNN'], lr: ['pLR', 'bLR'] };
+  for (const [k, [p, b]] of Object.entries(map)) {
+    const v = r.base_attack_prob[k];
+    $(p).textContent = pct(v); $(b).style.width = pct(v);
+  }
+  $('svm').textContent = (r.svm_score >= 0 ? '+' : '') + r.svm_score.toFixed(2);
+  $('svm').style.color = r.prediction ? 'var(--attack)' : 'var(--normal)';
+}
+
+function showFeats(features) {
+  $('feats').innerHTML = Object.entries(features).map(([k, v]) =>
+    `<div class="feat${k === 'sttl' && +v === 254 ? ' hot' : ''}"><div class="k">${k}</div><div class="v">${fmt(v)}</div></div>`).join('');
+}
+
+function show(r, counted) {
+  const v = $('verdict');
+  v.className = 'verdict ' + (r.prediction ? 'attack' : 'normal');
+  void v.offsetWidth; v.classList.add('flash');
+  $('word').textContent = r.prediction ? 'ATTACK' : 'NORMAL';
+  const ok = r.prediction === r.truth;
+  const really = r.truth ? `${r.attack_cat} attack` : 'normal traffic';
+  $('sub').innerHTML = `Really: ${really} · <b class="${ok ? 'ok' : 'bad'}">${ok ? '✓ correct' : (r.prediction ? '✗ false alarm' : '✗ missed attack')}</b>`;
+  showVotes(r); showFeats(r.features);
+
+  if (counted) {
+    st.seen++; if (ok) st.correct++;
+    if (r.truth) { st.att++; if (r.prediction) st.caught++; } else { st.norm++; if (r.prediction) st.falseA++; }
+  }
+  $('sSeen').textContent = st.seen;
+  $('sAcc').textContent = st.seen ? pct(st.correct / st.seen) : '–';
+  $('sCaught').textContent = `${st.caught} / ${st.att}`;
+  $('sFalse').textContent = `${st.falseA} / ${st.norm}`;
+
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td>${r.row.toLocaleString()}</td><td>${r.features.service}</td><td>${r.features.sttl}</td>
+    <td class="tag ${r.prediction ? 'a' : 'n'}">${r.prediction ? 'ATTACK' : 'normal'}</td>
+    <td>${r.truth ? r.attack_cat : 'normal'}</td><td>${ok ? '✓' : '✗'}${counted ? '' : ' <span style="color:var(--muted)">picked</span>'}</td>`;
+  $('feed').prepend(tr);
+  while ($('feed').children.length > 50) $('feed').lastChild.remove();
+}
+
+async function next(kind = 'random') {
+  try { show(await getJSON('/api/next?kind=' + kind), kind === 'random'); }
+  catch (e) { $('sub').innerHTML = '<span class="err">Server error: ' + e.message + '</span>'; stop(); }
+}
+function stop() { clearInterval(timer); timer = null; $('btnPlay').innerHTML = '▶ Auto-play<kbd>Space</kbd>'; }
+function togglePlay() {
+  if (timer) return stop();
+  next(); timer = setInterval(next, 1300);
+  $('btnPlay').innerHTML = '❚❚ Pause<kbd>Space</kbd>';
+}
+
+async function predictOwn() {
+  const body = {};
+  for (const f of info.features) body[f.name] = $('in_' + f.name).value;
+  try {
+    const r = await getJSON('/api/predict', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    $('tryOut').innerHTML = `Model says <b style="color:${r.prediction ? 'var(--attack)' : 'var(--normal)'}">${r.prediction ? 'ATTACK' : 'NORMAL'}</b> (SVM score ${r.svm_score.toFixed(2)})`;
+    const v = $('verdict'); v.className = 'verdict ' + (r.prediction ? 'attack' : 'normal');
+    $('word').textContent = r.prediction ? 'ATTACK' : 'NORMAL';
+    $('sub').textContent = 'Your own record (no true label)';
+    showVotes(r); showFeats(r.features);
+  } catch (e) { $('tryOut').innerHTML = '<span class="err">' + e.message + '</span>'; }
+}
+
+$('btnPlay').onclick = togglePlay;
+$('btnNext').onclick = () => next();
+$('btnAttack').onclick = () => next('attack');
+$('btnNormal').onclick = () => next('normal');
+$('btnTrick').onclick = () => next('sttl254_normal');
+$('btnPredict').onclick = predictOwn;
+document.addEventListener('keydown', e => {
+  if (['INPUT', 'SELECT'].includes(e.target.tagName)) return;
+  const k = e.key.toLowerCase();
+  if (k === ' ') { e.preventDefault(); togglePlay(); }
+  else if (k === 'n') next(); else if (k === 'a') next('attack');
+  else if (k === 'f') next('normal'); else if (k === 't') next('sttl254_normal');
+});
+init();
+</script>
+</body>
+</html>

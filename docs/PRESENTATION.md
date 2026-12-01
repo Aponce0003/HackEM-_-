@@ -1,32 +1,34 @@
 # Presentation outline (Issue #21)
 
-**Monday 1 December 2026 · 10-minute limit.** Each member presents one part and states the **one number** they explain (readiness checklist item 15). Presenter names are filled in by the members themselves.
+**Thursday 3 December 2026 · 10-minute limit.** (Moved from Tuesday 1 December; date change reported by joromanii on 2026-12-01.) Each member presents one part and states the **one number** they explain (readiness checklist item 15). Presenter names are filled in by the members themselves.
 
-## 10-minute version (proposed, for Aponce0003 and the team to adjust)
+## 10-minute version (redesigned 2026-12-01; first version approved by Aponce0003 in PR #28; the team can still adjust)
 
-10 slides, **9:00 of talking** plus 1:00 of buffer for slide changes and the hand-offs between speakers. Three parts of about 3 minutes, one per member. Every number is from `docs/REPORT.md` and its results files.
+**Slide deck:** https://claude.ai/artifact/7dUdrhCngi3MPRgj9UqVaK: 10 slides plus 3 backup slides, dark theme, told as a short detective story (claim → rebuild → plot twist → suspects cleared → clue → live demo → verdict). It's private until the repo owner shares it from the deck's Share menu, and it exports to PowerPoint or PDF for the offline copy. **Speaker notes:** [`docs/SPEAKER_NOTES.md`](SPEAKER_NOTES.md).
 
-| # | Slide | Say this (one line) | Key number | Figure / source | Time | Part |
+10 slides, **8:30 of talking** plus 1:30 of buffer for slide changes, the switch to the demo and hand-offs. Three parts, one per member. Every number is from `docs/REPORT.md` and its results files; nothing new is claimed.
+
+| # | Slide | Say this (one line) | Key number | Source | Time | Part |
 |---|---|---|---|---|---:|---|
-| 1 | Title and the claim | "Rajagopal et al. report a stacking ensemble hits 0.94 accuracy on UNSW-NB15. We rebuilt it to check." | 0.94 (`paper-reported`, Table 4) | `docs/PAPER_METHOD.md` | 0:45 | A |
-| 2 | Why this paper, and the data | Public data, standard models, exact counts we can check; our files match the paper's Table 1 exactly | 175,341 / 82,332 rows | `results/unsw_audit/2026-11-15_audit/` | 0:45 | A |
-| 3 | Method | 11 features → transform, scale, one-hot → RF, KNN, LR → 10-fold stacking → SVM. The paper left 19 choices unstated; we logged each one | 19 proposed choices | `scripts/models.py`, `docs/DEVIATIONS.md` | 0:45 | A |
-| 4 | Baseline first | Always guessing "attack" scores 0.5506; random forest alone already scores 0.8675 | 0.8675 | `results/runs/2026-11-15_baseline_binary_seed42/` | 0:45 | A |
-| 5 | Headline result | Paper / ours / difference: 0.8648 vs 0.94 | 0.8648 | fig1 (`results/figures/2026-11-19_figures/fig1_table4_metrics.png`) | 1:15 | B |
-| 6 | Confusion counts | We catch more attacks but flag far more normal traffic | FP 10,322 vs 1,635 | fig2 | 0:45 | B |
-| 7 | Ruling things out | Not random (six seeds 0.8647–0.8662), not the preprocessing choices we tried (three variants 0.864–0.865), not duplicate test rows (0.8603 without them). 10-fold CV on training: 0.9619 vs the paper's 0.9285 (ours optimistic: duplicate rows) | SD 0.0006 | fig5; `summary_vs_table5.csv` | 1:15 | B |
-| 8 | Where the false alarms are | 87.4% of false alarms are normal records with `sttl` = 254; that value is about 90% attacks in training (`derived`), and its share of normal traffic doubles in testing. A concentration, not a tested cause | 87.4% | fig3 and fig4 | 1:15 | C |
-| 9 | It reproduces | One command, raw data to this table, identical numbers on both re-runs so far | 147.6 s | 30-second clip of `scripts/reproduce.py` ending in REPRODUCED, to be recorded (#22) | 0:45 | C |
-| 10 | Limitations and takeaways | UNSW-NB15 only; unstated settings are our proposals; how the paper got 0.94 is not determined. What we learned about reproducing papers | — | `docs/REPORT.md` §7 | 0:45 | C |
-| | | | | | **9:00** | |
+| 1 | Hook: the claim | "A paper says its AI spots attacks with 94% accuracy. We rebuilt it." | 0.94 (`paper-reported`, Table 4) | `docs/PAPER_METHOD.md` | 0:40 | A |
+| 2 | The test data | Same official files as the paper; all 10 class counts match Table 1 | 82,332 test rows | `results/unsw_audit/2026-11-15_audit/` | 0:40 | A |
+| 3 | Three detectives and a judge | RF, KNN, LR vote; an SVM judge combines them (stacking). 19 choices we had to make, logged as D1–D19 | 19 | `scripts/models.py`, `docs/DEVIATIONS.md` | 0:50 | A |
+| 4 | Warm-up: simple models | Always "attack" 0.5506; random forest alone 0.8675, about the same accuracy as the full ensemble (0.8648) | 0.8675 | `results/runs/2026-11-15_baseline_binary_seed42/` | 0:35 | A |
+| 5 | The plot twist | 0.8648 vs 0.94; we catch more attacks (98.2% vs 93%) but false alarms are 27.9% vs 5.2% | 0.8648 | `results/comparison/2026-11-15_table4/` | 0:50 | B |
+| 6 | Where the points go | 10,322 normal records flagged vs the paper's 1,635 | 10,322 | fig2, `counts.csv` | 0:40 | B |
+| 7 | Suspects cleared | Not luck (seeds 0.8647–0.8662), not our setup (variants 0.864–0.865), not copied rows (0.8603), not a weaker model (CV 0.9619 vs 0.9285, ours optimistic) | range 0.0016 across six seeds (`measured`, seed_spread.csv) | fig5, `summary_vs_table5.csv` | 1:00 | B |
+| 8 | The clue: sttl = 254 | 90% attacks in training (`derived`); share of normal traffic at 254 doubles 20% → 41% in testing; 87.4% of false alarms are there. Not a proven cause | 87.4% | `fp_by_sttl.csv`, `sttl_by_split_label.csv` | 1:00 | C |
+| 9 | LIVE demo | The saved model (0.8648, checked) judges test records live; press T to show normal traffic at sttl 254 being flagged (about 60% are, `measured`: 9,025 of 15,049 in fp_by_sttl.csv); the scoreboard counts random records only | 0.8648 | `scripts/live_demo.py`, `results/runs/2026-12-01_live_model_seed42/` | 1:30 | C |
+| 10 | The verdict | Found / can't say / learned; questions | — | `docs/REPORT.md` §7 | 0:45 | C |
+| | | | | | **8:30** | |
 
-**Part times:** A (slides 1–4) 3:00 · B (slides 5–7) 3:15 · C (slides 8–10) 2:45.
+**Part times:** A (slides 1–4) 2:45 · B (slides 5–7) 2:30 · C (slides 8–10) 3:15.
 
-**Demo:** a live `reproduce.py` run takes about 2.5 minutes, which is too long for 10 minutes. Play the 30-second recorded clip instead (slide 9, Issue #22), and keep the live command ready only if there's time at the end.
+**Live demo:** start it before the talk (`.venv/bin/python scripts/live_demo.py`, then open http://127.0.0.1:8000 in a browser tab). It runs offline on the presenting laptop, which needs the repo, `.venv`, the UNSW-NB15 files and the saved model from `scripts/train_and_save.py`. If it fails, say "the same model is in our saved results" and move on; the recorded clip (#22) is the fallback.
 
-**Backup slides (questions only):** 10-class recall (fig6), data quality (duplicates, `service` "-"), the full D1–D19 list, the leakage check (`results/checks/2026-11-19_no_leakage/`).
+**Backup slides (questions only):** one-command reproduction (`reproduce.py`, 147.6 s), 10-class recall (fig6), data quality and the leakage check.
 
-**Rules of thumb for the dry run:** one idea per slide; read the key number aloud; if a part runs long, cut words, not slide 5 (readiness item 13 says the results section must stay intact).
+**Rules of thumb for the dry run:** one idea per slide; read the key number aloud; if a part runs long, cut words, not slides 5–8 (readiness item 13 says the results section must stay intact); rehearse the demo switch at least once.
 
 ## Full outline (backup and Q&A)
 
@@ -56,7 +58,7 @@ The original 16-slide plan, kept so any slide can be pulled back in.
 
 ## Dry run log (Issue #21)
 
-Record every run-through. Readiness item 13 needs at least one inside 10:00 with the results section (slides 5–8) intact.
+Record every run-through. Readiness item 13 needs at least one inside 10:00 with the results section (slides 5–8) intact. Include the live demo in at least one timed run.
 
 | Date | Duration | Within limit? | Results section intact? | Notes |
 |---|---|---|---|---|

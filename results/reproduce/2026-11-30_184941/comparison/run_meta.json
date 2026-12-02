@@ -1,0 +1,37 @@
+{
+  "script": "scripts/compare.py",
+  "script_sha256": "95e4df46386fac78e66a5a791ca895c3efc8b4060a30996a3442cfad3e948b88",
+  "inputs": {
+    "results/reproduce/2026-11-30_184941/stacking": "9dfe9462d0805bea37aab1aa50143b1d31360cff92585c2c913e7875ad540ded",
+    "results/reproduce/2026-11-30_184941/baseline": "d36dd941ea4e9bb6461c26875aae79c8dc2613a3df220fb206f93ba251ba167c"
+  },
+  "paper_values": {
+    "table4": {
+      "accuracy": 0.94,
+      "precision": 0.96,
+      "recall": 0.93,
+      "f1": 0.95,
+      "auc": 0.99,
+      "far": 0.052
+    },
+    "table4_counts": {
+      "TP": 42535,
+      "TN": 35365,
+      "FN": 2797,
+      "FP": 1635
+    }
+  },
+  "python": "3.12.16",
+  "packages": {
+    "numpy": "2.0.2",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.6.1",
+    "scipy": "1.13.1"
+  },
+  "git": {
+    "commit": "21d8439e7a020f5cecc3779d767bf517b67c2ecc",
+    "branch": "main",
+    "dirty_files": "?? results/reproduce/2026-11-30_184941/"
+  },
+  "note": "Reads saved results only; no training. Variants are sensitivity checks, not used to pick settings."
+}

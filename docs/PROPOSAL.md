@@ -19,8 +19,8 @@ Rajagopal et al. (2020) report that a stacking ensemble (random forest, K-neares
   - it uses standard models available in scikit-learn;
   - it lists its model settings (Table 3) and the 11 features (§3.1);
   - Table 4 gives exact confusion counts, so we can check the paper's own arithmetic.
-- **Why we changed paper:** the team first chose Kurniabudi et al. 2020 (CIC-IDS2017, Table 9). On 2026-11-13 the repo owner moved the target to this paper. The team's reason is to be written in Issue #1. The earlier work (CIC-IDS2017 audit, split spec) is kept in the repo as a record (story M1-10).
-
+-- **Why we changed paper:** the team originally selected Kurniabudi et al. (2020), which used CIC-IDS2017. However, important details were unclear, including how the 20% sample was selected and whether the reported results came from a 70/30 split or 10-fold cross-validation. This made it difficult to reproduce the exact experiment. The team switched to Rajagopal et al. (2020) because it uses fixed official UNSW-NB15 training and testing files, provides model settings and 11 features, and includes exact confusion counts in Table 4. It also uses standard scikit-learn models, making it more manageable within our three-week timeline. The team unanimously approved the new paper. The earlier CIC-IDS2017 work remains in the repository for reference.
+    
 ## 3. Data
 
 | Item | Detail | Evidence |

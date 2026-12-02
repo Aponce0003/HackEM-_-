@@ -1,32 +1,45 @@
 # Presentation outline (Issue #21)
 
-**Thursday 3 December 2026 · 10-minute limit.** Each member presents one part and states the **one number** they explain (readiness checklist item 15). Presenter names are filled in by the members themselves.
+**Thursday 3 December 2026 · about 15 minutes.** Moved from Tuesday 1 December and lengthened from 10 minutes (both changes reported by joromanii on 2026-12-01). Each member presents one part and states the **one number** they explain (readiness checklist item 15). Presenters below are a proposal; each member confirms or swaps their part.
 
-## 10-minute version (proposed, for Aponce0003 and the team to adjust)
+## 15-minute version (2026-12-01; extends the 10-minute plan approved by Aponce0003 in PR #28; the team can still adjust)
 
-10 slides, **9:00 of talking** plus 1:00 of buffer for slide changes and the hand-offs between speakers. Three parts of about 3 minutes, one per member. Every number is from `docs/REPORT.md` and its results files.
+**Slide deck:** https://claude.ai/artifact/7dUdrhCngi3MPRgj9UqVaK: 15 slides, no backups needed. It's private until the repo owner shares it from the deck's Share menu, and it exports to PowerPoint (.pptx) or PDF from Share › Export. **Speaker notes:** [`docs/SPEAKER_NOTES.md`](SPEAKER_NOTES.md).
 
-| # | Slide | Say this (one line) | Key number | Figure / source | Time | Part |
-|---|---|---|---|---|---:|---|
-| 1 | Title and the claim | "Rajagopal et al. report a stacking ensemble hits 0.94 accuracy on UNSW-NB15. We rebuilt it to check." | 0.94 (`paper-reported`, Table 4) | `docs/PAPER_METHOD.md` | 0:45 | A |
-| 2 | Why this paper, and the data | Public data, standard models, exact counts we can check; our files match the paper's Table 1 exactly | 175,341 / 82,332 rows | `results/unsw_audit/2026-11-15_audit/` | 0:45 | A |
-| 3 | Method | 11 features → transform, scale, one-hot → RF, KNN, LR → 10-fold stacking → SVM. The paper left 19 choices unstated; we logged each one | 19 proposed choices | `scripts/models.py`, `docs/DEVIATIONS.md` | 0:45 | A |
-| 4 | Baseline first | Always guessing "attack" scores 0.5506; random forest alone already scores 0.8675 | 0.8675 | `results/runs/2026-11-15_baseline_binary_seed42/` | 0:45 | A |
-| 5 | Headline result | Paper / ours / difference: 0.8648 vs 0.94 | 0.8648 | fig1 (`results/figures/2026-11-19_figures/fig1_table4_metrics.png`) | 1:15 | B |
-| 6 | Confusion counts | We catch more attacks but flag far more normal traffic | FP 10,322 vs 1,635 | fig2 | 0:45 | B |
-| 7 | Ruling things out | Not random (six seeds 0.8647–0.8662), not the preprocessing choices we tried (three variants 0.864–0.865), not duplicate test rows (0.8603 without them). 10-fold CV on training: 0.9619 vs the paper's 0.9285 (ours optimistic: duplicate rows) | SD 0.0006 | fig5; `summary_vs_table5.csv` | 1:15 | B |
-| 8 | Where the false alarms are | 87.4% of false alarms are normal records with `sttl` = 254; that value is about 90% attacks in training (`derived`), and its share of normal traffic doubles in testing. A concentration, not a tested cause | 87.4% | fig3 and fig4 | 1:15 | C |
-| 9 | It reproduces | One command, raw data to this table, identical numbers on both re-runs so far | 147.6 s | 30-second clip of `scripts/reproduce.py` ending in REPRODUCED, to be recorded (#22) | 0:45 | C |
-| 10 | Limitations and takeaways | UNSW-NB15 only; unstated settings are our proposals; how the paper got 0.94 is not determined. What we learned about reproducing papers | — | `docs/REPORT.md` §7 | 0:45 | C |
-| | | | | | **9:00** | |
+**13:05 of talking** plus about 2:00 of buffer for the demo switch and hand-offs. Every number is from `docs/REPORT.md` or `docs/PAPER_METHOD.md` and its results files.
 
-**Part times:** A (slides 1–4) 3:00 · B (slides 5–7) 3:15 · C (slides 8–10) 2:45.
+| # | Slide | Key number | Source | Time | Part |
+|---|---|---|---|---:|---|
+| 1 | Hook: the claim | 0.94 (`paper-reported`, Table 4) | `docs/PAPER_METHOD.md` | 0:40 | A |
+| 2 | The test data | 175,341 / 82,332 rows; 10/10 classes match | `class_counts_vs_table1.csv` | 0:40 | A |
+| 3 | Three detectives and a judge | 3 base models + 1 SVM | `scripts/models.py` | 0:40 | A |
+| 4 | The paper's blueprint | 11 features; RF 100 trees, KNN k = 5, LR L2; SVM C = 1, RBF (`paper-reported`, §3.1, Table 3, Algorithm 1) | `docs/PAPER_METHOD.md` | 1:15 | A |
+| 5 | Our build | seed 42; D1–D19 logged | `configs/run.toml`, `docs/DEVIATIONS.md` | 1:00 | A |
+| 6 | Data checks | 67,601 duplicate copies; 0 test-only rows used for fitting (5,000-row sample check) | `duplicates.csv`, `results/checks/2026-11-19_no_leakage/` | 0:40 | B |
+| 7 | Warm-up: simple models | 0.5506; RF alone 0.8675 | `results/runs/2026-11-15_baseline_binary_seed42/` | 0:40 | B |
+| 8 | The plot twist | **0.8648** vs 0.94; recall 98.2% vs 93%; FAR 27.9% vs 5.2% | `results/comparison/2026-11-15_table4/` | 1:00 | B |
+| 9 | Where the points go | FP 10,322 vs 1,635; FN 810 vs 2,797 | `counts.csv` | 0:45 | B |
+| 10 | Suspects cleared | seeds 0.8647–0.8662; variants 0.864–0.865; 0.8603 without copies; CV 0.9619 vs 0.9285 | `seed_spread.csv`, `variants.csv`, `summary_vs_table5.csv` | 1:00 | B |
+| 11 | Attack types | 0.7533 (10-class) | `results/runs/2026-11-15_stacking_multiclass_seed42/` | 0:40 | C |
+| 12 | The clue: sttl = 254 | 87.4% of false alarms; 90% attacks in training (`derived`); 20% → 41% | `fp_by_sttl.csv`, `sttl_by_split_label.csv` | 1:00 | C |
+| 13 | LIVE demo | same model, 0.8648; about 60% of normal sttl-254 records flagged | `results/runs/2026-12-01_live_model_seed42/`, `fp_by_sttl.csv` | 1:45 | C |
+| 14 | Run it yourself | 147.6 s, one command | `results/reproduce/2026-11-19_160941/` | 0:35 | C |
+| 15 | The verdict | 0.8648 vs 0.94 | `docs/REPORT.md` §7 | 0:45 | C |
+| | | | | **13:05** | |
 
-**Demo:** a live `reproduce.py` run takes about 2.5 minutes, which is too long for 10 minutes. Play the 30-second recorded clip instead (slide 9, Issue #22), and keep the live command ready only if there's time at the end.
+### Who says which numbers (proposed by joromanii on 2026-12-01; each member confirms or swaps in the dry run)
 
-**Backup slides (questions only):** 10-class recall (fig6), data quality (duplicates, `service` "-"), the full D1–D19 list, the leakage check (`results/checks/2026-11-19_no_leakage/`).
+| Part | Proposed presenter | Numbers to say out loud | Why this person |
+|---|---|---|---|
+| **A** (slides 1–5) | elijahmart42 | **0.94** (the claim) · **82,332** test rows · **11** features · **100** trees, **k = 5**, **C = 1** (Table 3) · **19** logged choices | found the paper (noted in Issue #1) |
+| **B** (slides 6–10) | joromanii | **0** test-only rows used for fitting (5,000-row check) · **0.8675** (RF alone) · **0.8648** vs 0.94 · **27.9%** vs 5.2% false alarms · **10,322** vs 1,635 · seeds **0.8647–0.8662** | built and ran the results |
+| **C** (slides 11–15) | Aponce0003 | **0.7533** (10-class) · **87.4%** · **20% → 41%** · live demo **0.8648** · **147.6 s** | listed on the demo fallback (#22) and presentation (#21) issues; recorded the offline video |
 
-**Rules of thumb for the dry run:** one idea per slide; read the key number aloud; if a part runs long, cut words, not slide 5 (readiness item 13 says the results section must stay intact).
+Each presenter's **one key number** (readiness item 15): A **0.94**, B **0.8648**, C **87.4%**.
+
+**Live demo:** start it before the talk (`.venv/bin/python scripts/live_demo.py`, then open http://127.0.0.1:8000). It runs offline on the presenting laptop, which needs the repo, `.venv`, the UNSW-NB15 files and the saved model from `scripts/train_and_save.py`. If it fails, play the offline recording: Aponce0003's video of the saved results (#22), plus a live-demo clip once recorded.
+
+**Rules of thumb for the dry run:** read the key number aloud; if a part runs long, cut words, not slides 8–12 (the results section, readiness item 13); rehearse the demo switch at least once.
 
 ## Full outline (backup and Q&A)
 
@@ -56,7 +69,7 @@ The original 16-slide plan, kept so any slide can be pulled back in.
 
 ## Dry run log (Issue #21)
 
-Record every run-through. Readiness item 13 needs at least one inside 10:00 with the results section (slides 5–8) intact.
+Record every run-through. Readiness item 13 needs at least one inside the time limit (about 15:00) with the results section (slides 8–12) intact. Include the live demo in at least one timed run.
 
 | Date | Duration | Within limit? | Results section intact? | Notes |
 |---|---|---|---|---|

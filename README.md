@@ -65,9 +65,11 @@ Paper values are `paper-reported` (Table 4). Our values are `measured` from save
 
 ## Individual Contribution Summary Table
 
-Fill from completed issues, pull requests, commits, and agreed point allocation. Do not estimate contributions in advance.
+Story points and percentages below reflect the team's agreed 76-point allocation. GitHub usernames and linked evidence are included where verified; Elijah's username still needs confirmation.
 
 | Member | GitHub username | Story points completed | Contribution % | Issue/PR evidence |
 |---|---|---:|---:|---|
-| To be completed | To be completed | — | — | — |
-| **Team total** |  | **—** | **100%** |  |
+| Aaron | [Aponce0003](https://github.com/Aponce0003) | 23 | 30.3% | [PR #36](https://github.com/joromanii/HackEM-_-/pull/36) |
+| Elijah | To be confirmed | 19 | 25.0% | Team-agreed allocation; GitHub identity/evidence link pending |
+| Jomar | [joromanii](https://github.com/joromanii) | 34 | 44.7% | [PR #35](https://github.com/joromanii/HackEM-_-/pull/35) |
+| **Team total** |  | **76** | **100%** |  |

@@ -1,7 +1,7 @@
 # Project proposal: reproducing a stacking-ensemble intrusion detector on UNSW-NB15
 
 **Team HackEM-_- · CIS 3370 Intrusion Detection Systems · Instructor: Dr. Gonzalo D Parra**
-**Issue #3 · Draft 2026-11-17**
+**Issue #3 · Draft 2026-11-17 · updated for the 3 December 2026 presentation**
 
 > This proposal was written after the first results were measured (2026-11-15), so it reports status as well as plans. Number labels: `paper-reported` (from the paper), `derived` (arithmetic on paper numbers), `measured (results/...)` (our saved runs), `unverified`.
 

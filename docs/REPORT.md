@@ -1,6 +1,6 @@
 # IDS Capstone Report: reproducing a stacking ensemble on UNSW-NB15
 
-> **Draft, updated 2026-11-19.** All measured numbers come from saved, re-runnable runs under `results/`. Method choices marked *proposed* still need team approval (`docs/DEVIATIONS.md`, Issue #5); changing one is a config edit and a re-run. Sections are to be split among members and rewritten in their own words before submission.
+> **Draft, reviewed 2026-11-30.** All measured numbers come from saved, re-runnable runs under `results/`. Method choices marked *proposed* still need team approval (`docs/DEVIATIONS.md`, Issue #5); changing one is a config edit and a re-run. Sections are to be split among members and rewritten in their own words before submission.
 
 Number labels: `paper-reported` · `derived` (arithmetic on paper numbers) · `measured (results/...)` · `unverified`.
 
@@ -59,79 +59,84 @@ Attack classes, rarest first, in training: Worms 130, Shellcode 1,133, Backdoor 
 
 ## 4. Method
 
-Pipeline (`scripts/models.py`, settings in `configs/run.toml`):
+The implementation is in scripts/models.py, with run settings in configs/run.toml.
 
-1. **Features:** the paper's 11 (§3.1), selected by name: `sbytes, sttl, sload, tcprtt, smean, ct_srv_src, ct_state_ttl, ct_src_dport_ltm, ct_dst_src_ltm, ct_srv_dst, service` (D2).
-2. **Preprocessing, fitted on training data only:** Yeo-Johnson power transform and standard scaling of the 10 numeric features (D4, D5); one-hot encoding of `service` (D3).
-3. **Base models (paper Table 3):** random forest (100 trees, gini), KNN (5 neighbours, Minkowski), logistic regression (L2).
-4. **Meta-model (paper Table 3):** SVM (C = 1.0, RBF kernel), trained on the base models' class probabilities from 10-fold stratified cross-validation (D10).
-5. **Evaluation:** fit once on all 175,341 training rows, score once on all 82,332 test rows. Attack = positive (D14); FAR = FP/(FP+TN) (D15); AUC from the SVM's decision function (D17).
+The reproduction uses the paper's 11 selected features: sbytes, sttl, sload, tcprtt, smean, ct_srv_src, ct_state_ttl, ct_src_dport_ltm, ct_dst_src_ltm, ct_srv_dst, and service (D2). Preprocessing is fitted on training data only. The 10 numeric features receive a Yeo-Johnson power transformation and standard scaling (D4, D5). The categorical service feature is one-hot encoded (D3).
 
-**Reproducibility check:** re-running the headline with the final code gives identical metrics (`measured (results/runs/2026-11-15_stacking_binary_seed42_rerun_current_code/metrics.csv)`); that run records checksums of every script.
+The stacking model has three base learners and one meta-learner:
 
-**Environment:** Python 3.11.18, scikit-learn 1.6.1, pandas 2.2.3, numpy 2.0.2 (`requirements-lock.txt`); macOS on Apple silicon, 10 CPUs. Seed 42 (D13). Runtime of the headline run: 130 s (`measured (results/runs/2026-11-15_stacking_binary_seed42/run_meta.json)`).
+- **Random forest:** 100 trees using the gini criterion.
+- **K-nearest neighbours:** 5 neighbours using the Minkowski distance.
+- **Logistic regression:** L2 regularization.
+- **Support vector machine:** RBF kernel with C = 1.0; it combines the base learners' class-probability outputs generated through 10-fold stratified cross-validation (D10).
+
+The stack is fitted on all 175,341 training records and evaluated once on all 82,332 test records. Attack is treated as the positive class (D14). The false alarm rate is calculated as FP/(FP+TN) (D15), and AUC is calculated from the SVM decision function (D17).
+
+**Reproducibility:** the final-code rerun produced the same headline metrics as the original run. It also records checksums for the scripts (results/runs/2026-11-15_stacking_binary_seed42_rerun_current_code/metrics.csv).
+
+**Environment:** Python 3.11.18, scikit-learn 1.6.1, pandas 2.2.3, and numpy 2.0.2, as pinned in requirements-lock.txt. The recorded run used macOS on Apple silicon, 10 CPUs, and random seed 42 (D13). Runtime was 130 seconds (results/runs/2026-11-15_stacking_binary_seed42/run_meta.json).
 
 ## 5. Deviations from the paper
 
-Full log with reasons: [docs/DEVIATIONS.md](DEVIATIONS.md). All are **proposed**, pending team approval.
+The paper leaves several implementation details unclear. To make the experiment reproducible, the team selected explicit settings and documented them in docs/DEVIATIONS.md. These decisions are **proposed and still require team approval**; they should not be presented as confirmed details of the original paper.
 
-| Paper | Our choice | ID |
+| Unclear or reported paper detail | Choice used in this reproduction | Decision |
 |---|---|---|
-| Features chosen by "IG and hashing" | Use the 11 listed features as given | D2 |
-| `service` encoding not stated | One-hot | D3 |
-| "Making the distribution normal" | Yeo-Johnson (no missing values to impute) | D4 |
-| Scaling not named | Standard scaling | D5 |
-| Duplicates not mentioned | Keep; also score test rows not copied from training | D6 |
-| Unstated settings | scikit-learn 1.6.1 defaults; LR `max_iter` = 1000 | D9 |
-| Stacking details beyond Algorithm 1 | 10-fold stratified CV, probabilities, no passthrough | D10 |
-| Positive class ambiguous | Attack | D14 |
-| FAR formula unknown | FP/(FP+TN) | D15 |
-| Two datasets | UNSW-NB15 only | D19 |
+| Feature selection described as “IG and hashing” | Use the 11 features listed in the paper | D2 |
+| Encoding for service not specified | One-hot encoding | D3 |
+| Transformation described as “making the distribution normal” | Yeo-Johnson transformation; no missing values required imputation | D4 |
+| Scaling method not specified | Standard scaling | D5 |
+| Duplicate-row handling not described | Retain duplicates and separately evaluate test records not duplicated in training | D6 |
+| Several estimator settings not specified | scikit-learn 1.6.1 defaults; logistic regression max_iter = 1000 | D9 |
+| Stacking details beyond Algorithm 1 not specified | 10-fold stratified cross-validation, probability outputs, and no passthrough | D10 |
+| Positive class is inconsistent in the paper | Treat attack as positive | D14 |
+| False-alarm formula not clearly defined | Use FP/(FP+TN) | D15 |
+| Paper evaluates two datasets | Reproduce the UNSW-NB15 experiment only; UGR'16 is out of scope | D19 |
 
 ## 6. Results
 
-Figures for this section: [`results/figures/2026-11-19_figures/figures.md`](../results/figures/2026-11-19_figures/figures.md) (Table 4 metrics, confusion counts, seeds and variants, false alarms by `sttl`, the `sttl` shift, 10-class recall).
+The results below come from the saved experiment outputs. Supporting figures and their underlying data are documented in results/figures/2026-11-19_figures/figures.md.
 
-### Baseline first (readiness item 5)
+### Baseline models
 
-Same files, features and preprocessing (`measured (results/runs/2026-11-15_baseline_binary_seed42/metrics.csv)`):
+We first evaluated each model separately using the same train/test files, features, and preprocessing as the stacking experiment (results/runs/2026-11-15_baseline_binary_seed42/metrics.csv).
 
 | Model | Accuracy | Precision | Recall | F1 | AUC | FAR |
 |---|---:|---:|---:|---:|---:|---:|
-| Majority class (always "attack") | 0.5506 | 0.5506 | 1.0000 | 0.7102 | 0.5000 | 1.0000 |
-| Random forest alone | 0.8675 | 0.8154 | 0.9815 | 0.8908 | 0.9676 | 0.2723 |
-| KNN alone | 0.8667 | 0.8220 | 0.9673 | 0.8888 | 0.9342 | 0.2566 |
-| Logistic regression alone | 0.7720 | 0.7258 | 0.9418 | 0.8198 | 0.8695 | 0.4359 |
+| Majority class (always “attack”) | 0.5506 | 0.5506 | 1.0000 | 0.7102 | 0.5000 | 1.0000 |
+| Random forest | 0.8675 | 0.8154 | 0.9815 | 0.8908 | 0.9676 | 0.2723 |
+| KNN | 0.8667 | 0.8220 | 0.9673 | 0.8888 | 0.9342 | 0.2566 |
+| Logistic regression | 0.7720 | 0.7258 | 0.9418 | 0.8198 | 0.8695 | 0.4359 |
 
-### Stacking ensemble vs the paper (readiness item 7)
+### Binary stacking result compared with Table 4
 
-`measured (results/comparison/2026-11-15_table4/comparison.csv)`; paper values `paper-reported` (Table 4):
+The paper's values below are reported in Table 4. Our values come from results/comparison/2026-11-15_table4/comparison.csv. Attack is positive (D14), FAR is FP/(FP+TN) (D15), and AUC is based on the SVM decision function (D17). Our values are shown to four decimal places; the paper's reported values appear to be truncated (D16).
 
-Attack = positive (D14); FAR = FP/(FP+TN) (D15); AUC from the SVM decision function (D17); ours to 4 decimals, the paper's values look truncated (D16).
-
-| Metric | Paper | Ours | Difference |
+| Metric | Paper | Our result | Difference |
 |---|---:|---:|---:|
 | Accuracy | 0.94 | 0.8648 | −0.0752 |
 | Precision | 0.96 | 0.8118 | −0.1482 |
 | Recall | 0.93 | 0.9821 | +0.0521 |
 | F1 | 0.95 | 0.8889 | −0.0611 |
 | AUC | 0.99 | 0.9248 | −0.0652 |
-| FAR | 5.2% | 27.90% | +22.70 points |
+| FAR | 5.2% | 27.90% | +22.70 percentage points |
 
-Confusion counts (`measured (results/comparison/2026-11-15_table4/counts.csv)`):
+The confusion counts show why the false-alarm rate is higher (results/comparison/2026-11-15_table4/counts.csv):
 
-| | Paper | Ours |
+| Outcome | Paper | Our result |
 |---|---:|---:|
-| TP (attack caught) | 42,535 | 44,522 |
-| TN (normal passed) | 35,365 | 26,678 |
-| FN (attack missed) | 2,797 | 810 |
-| FP (normal flagged) | 1,635 | 10,322 |
+| True positives (attacks correctly flagged) | 42,535 | 44,522 |
+| True negatives (normal records correctly passed) | 35,365 | 26,678 |
+| False negatives (attacks missed) | 2,797 | 810 |
+| False positives (normal records incorrectly flagged) | 1,635 | 10,322 |
 
-Our model catches more attacks than the paper's but flags far more normal traffic.
+Our model identifies more attacks than the paper's reported model, but it also incorrectly flags substantially more normal records. As a result, the reported Table 4 performance was **not reproduced**.
 
-### Multiclass (secondary)
+### Multiclass results
 
-10-class stacking on the full test set: accuracy **0.7533**, macro F1 0.4699 (`measured (results/runs/2026-11-15_stacking_multiclass_seed42/metrics.csv)`). Random forest alone: 0.7547 (`measured (results/runs/2026-11-15_baseline_multiclass_seed42/metrics.csv)`). The paper's Table 6 used an unexplained 51,535-record subset (N4), so we compare per-class recall only:
+The secondary 10-class stacking experiment achieved 0.7533 accuracy and 0.4699 macro F1 on the full test set (results/runs/2026-11-15_stacking_multiclass_seed42/metrics.csv). The random-forest baseline achieved 0.7547 accuracy (results/runs/2026-11-15_baseline_multiclass_seed42/metrics.csv).
+
+The paper's Table 6 uses a 51,535-record subset whose selection is not explained (N4). Because of that difference, we compare per-class recall rather than treating the overall scores as directly comparable.
 
 | Class | Paper recall (Table 6) | Our recall | Test rows |
 |---|---:|---:|---:|
@@ -146,24 +151,29 @@ Our model catches more attacks than the paper's but flags far more normal traffi
 | Analysis | 11% | 0.89% | 677 |
 | Backdoor | 10.79% | 3.77% | 583 |
 
-Paper values `paper-reported`; ours `measured (results/runs/2026-11-15_stacking_multiclass_seed42/per_class_stacking.csv)`. The same classes are easy (Generic, Exploits, Reconnaissance) and hard (Analysis, Backdoor, DoS) in both. Normal recall is much lower for us, matching the binary false-alarm problem.
+Paper values are paper-reported; our values are measured in results/runs/2026-11-15_stacking_multiclass_seed42/per_class_stacking.csv. Generic, Exploits, and Reconnaissance have relatively high recall in both results. Analysis, Backdoor, and DoS remain difficult classes. Normal-class recall is lower in our results, consistent with the high false-alarm rate in the binary experiment.
 
-## 7. Gap analysis (readiness item 8)
+## 7. Gap analysis
 
-| Possible cause | Test | Result | Verdict |
-|---|---|---|---|
-| Random variation | Stacking with seeds 1–5 and 42 | Accuracy 0.8647–0.8662, SD 0.0006 (`measured (results/comparison/2026-11-15_table4/seed_spread.csv)`) | **Ruled out**: far smaller than the 0.075 gap |
-| Unstated preprocessing (D3–D5) | log1p instead of Yeo-Johnson; no transform with min-max; hashing for `service` | Accuracy 0.8640–0.8652, FAR 27.8–28.2% (`measured (results/comparison/2026-11-15_table4/variants.csv)`) | **Ruled out** for these alternatives |
-| Duplicate rows leaking train into test (D6) | Score only the 78,085 test rows not identical to a training row | Accuracy 0.8603 (`measured (comparison.csv, ours_test_unseen)`) | **Ruled out**: duplicates don't inflate or explain the gap |
-| A weaker model than the paper's | 10-fold CV on the training file, as the paper's Table 5 | Ours 0.9619 ± 0.0011 vs paper 0.9285 (`measured (results/runs/2026-11-15_cv_train_stacking_seed42/summary_vs_table5.csv)`) | **Not weaker** in-distribution. Caveat: the training file has 67,601 exact duplicate rows (78,679 on the 11 features), so CV folds share identical rows and 0.9619 is optimistic (`measured (results/unsw_audit/2026-11-15_audit/duplicates.csv)`) |
-| Shift between the training and test files | Where false alarms fall; `sttl` by split and label | 87.4% of false alarms are normal test records with `sttl` = 254 (`measured (results/runs/2026-11-15_error_analysis_stacking_seed42/fp_by_sttl.csv)`). In training, `sttl` = 254 is 103,513 attack vs 11,230 normal rows; in testing, 39,000 attack vs 15,049 normal (`measured (results/runs/2026-11-15_sttl_profile/sttl_by_split_label.csv)`) | **Where our false alarms concentrate.** Not tested as a cause (no run removes or reweights `sttl`); the paper had the same files |
-| How the paper reached 0.94 (0.946 `derived` from its counts) | — | The paper doesn't give enough detail. Its own Table 5 (0.9285 on training) is lower than its Table 4 test accuracy, the reverse of what we see (0.9619 CV vs 0.8648 test) | **Not determined** |
+We tested several possible explanations for the difference between our binary accuracy (0.8648) and the paper's reported accuracy (0.94). The results below distinguish explanations we tested from observations that still need further investigation.
 
-**Other observations**
-- Stacking adds nothing over random forest alone on this split (0.8648 vs 0.8675).
-- The paper's FAR of 5.2% can't be checked: its own counts give 4.42% (N3).
+| Possible explanation | Evidence examined | Finding |
+|---|---|---|
+| Random variation | Six runs using seeds 1–5 and 42 | Accuracy ranged from 0.8647 to 0.8662 (SD 0.0006). This variation is too small to explain the 0.0752 accuracy gap (results/comparison/2026-11-15_table4/seed_spread.csv). |
+| Preprocessing choices | Tested log1p instead of Yeo-Johnson, no transform with min-max scaling, and hashing for service | Accuracy ranged from 0.8640 to 0.8652 and FAR from 27.8% to 28.2%. These tested alternatives do not explain the gap (results/comparison/2026-11-15_table4/variants.csv). |
+| Duplicate rows shared across train and test | Evaluated only the 78,085 test records not identical to a training record | Accuracy was 0.8603. Removing the overlapping records did not improve the result or explain the gap (results/comparison/2026-11-15_table4/comparison.csv, ours_test_unseen). |
+| Model is weaker than the paper's model | Compared 10-fold training-set CV with the paper's Table 5 | Our CV accuracy was 0.9619 ± 0.0011 versus the paper's 0.9285 (results/runs/2026-11-15_cv_train_stacking_seed42/summary_vs_table5.csv). This does not indicate a weaker in-distribution model. However, the training file contains 67,601 extra duplicate rows (78,679 duplicates when considering the 11 selected features), so identical records can appear in different folds and make our CV score optimistic (results/unsw_audit/2026-11-15_audit/duplicates.csv). |
+| Difference in the training and test data | Examined false positives and the distribution of sttl across splits and labels | 87.4% of our false positives are normal test records with sttl = 254 (results/runs/2026-11-15_error_analysis_stacking_seed42/fp_by_sttl.csv). In training, this value appears in 103,513 attack and 11,230 normal records; in testing, it appears in 39,000 attack and 15,049 normal records (results/runs/2026-11-15_sttl_profile/sttl_by_split_label.csv). This identifies where our false alarms concentrate, but we did not test whether removing or reweighting this feature would change the result. The paper used the same files. |
+| Unclear details in the paper's experiment | Compared the reported Table 4 test result with its Table 5 training-CV result and reviewed the method description | The paper does not provide enough detail to determine how it obtained 0.94 accuracy (about 0.9462 when calculated from its confusion counts). Its Table 5 CV result is 0.9285, while our CV result is 0.9619 and our test accuracy is 0.8648. The reason for the paper's higher test result remains undetermined. |
 
-**Limitations:** one dataset only (UGR'16 not reproduced); every unstated setting is our proposal, not the paper's; the paper's 11 features were taken as given, not re-derived.
+**Additional observations**
+
+- The stacking model did not outperform the random-forest baseline on this test split: accuracy was 0.8648 for stacking and 0.8675 for random forest.
+- The paper's reported FAR of 5.2% cannot be verified from its confusion counts. Using FP/(FP+TN), those counts produce 4.42% (N3).
+
+**Limitations**
+
+This reproduction covers UNSW-NB15 only; the paper's UGR'16 experiment was not reproduced. Several implementation settings were not fully specified in the paper, so our choices are documented proposals rather than confirmed details of the original method. We used the paper's listed 11 features rather than independently repeating its feature-selection process. The sttl analysis is descriptive and does not establish the cause of the false alarms.
 
 ## 8. Reproduction instructions
 

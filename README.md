@@ -67,9 +67,9 @@ Paper values are `paper-reported` (Table 4). Our values are `measured` from save
 
 Story points and percentages below reflect the team's agreed 76-point allocation. GitHub usernames and linked evidence are included where verified; Elijah's username still needs confirmation.
 
-| Member | GitHub username | Story points completed | Contribution % | Issue/PR evidence |
+| Member | GitHub username | Agreed story-point allocation | Contribution % | Issue/PR evidence |
 |---|---|---:|---:|---|
-| Aaron | [Aponce0003](https://github.com/Aponce0003) | 23 | 30.3% | [PR #36](https://github.com/joromanii/HackEM-_-/pull/36) |
+| Aaron | [Aponce0003](https://github.com/Aponce0003) | 23 | 30.3% | [PR #36](https://github.com/joromanii/HackEM-_-/pull/36); [reproduction evidence commit](https://github.com/joromanii/HackEM-_-/commit/a1cb157) |
 | Elijah | To be confirmed | 19 | 25.0% | Team-agreed allocation; GitHub identity/evidence link pending |
 | Jomar | [joromanii](https://github.com/joromanii) | 34 | 44.7% | [PR #35](https://github.com/joromanii/HackEM-_-/pull/35) |
 | **Team total** |  | **76** | **100%** |  |

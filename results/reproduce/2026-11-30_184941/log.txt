@@ -1,0 +1,68 @@
+== audit (exit 0)
+Wrote results/reproduce/2026-11-30_184941/audit in 3.5 s
+
+== baseline (exit 0)
+majority: fit 2.3 s, predict 0.1 s
+rf: fit 6.0 s, predict 0.3 s
+knn: fit 2.3 s, predict 24.6 s
+lr: fit 3.1 s, predict 0.1 s
+   model      subset  rows    TP    TN   FN    FP  accuracy  precision   recall       f1      far      auc  fit_seconds  predict_seconds
+majority    test_all 82332 45332     0    0 37000  0.550600   0.550600 1.000000 0.710177 1.000000 0.500000          2.3              0.1
+majority test_unseen 78085 42278     0    0 35807  0.541436   0.541436 1.000000 0.702508 1.000000 0.500000          2.3              0.1
+      rf    test_all 82332 44521 26899  811 10101  0.867463   0.815075 0.982110 0.890830 0.273000 0.965822          6.0              0.3
+      rf test_unseen 78085 41468 25919  810  9888  0.862995   0.807462 0.980841 0.885747 0.276147 0.963190          6.0              0.3
+     knn    test_all 82332 43850 27506 1482  9494  0.866686   0.822023 0.967308 0.888767 0.256595 0.934213          2.3             24.6
+     knn test_unseen 78085 40798 26502 1480  9305  0.861881   0.814283 0.964994 0.883255 0.259865 0.931419          2.3             24.6
+      lr    test_all 82332 42693 20871 2639 16129  0.772045   0.725800 0.941785 0.819805 0.435919 0.869473          3.1              0.1
+      lr test_unseen 78085 39639 20086 2639 15721  0.764872   0.716022 0.937580 0.811958 0.439048 0.865497          3.1              0.1
+Wrote results/reproduce/2026-11-30_184941/baseline in 68.3 s
+
+== stacking (exit 0)
+stacking: fit 464.5 s, predict 78.0 s
+   model      subset  rows    TP    TN  FN    FP  accuracy  precision   recall       f1      far      auc  fit_seconds  predict_seconds
+stacking    test_all 82332 44533 26694 799 10306  0.865119   0.812068 0.982374 0.889140 0.278541 0.925913        464.5             78.0
+stacking test_unseen 78085 41480 25720 798 10087  0.860601   0.804390 0.981125 0.884011 0.281705 0.923424        464.5             78.0
+Wrote results/reproduce/2026-11-30_184941/stacking in 628.1 s
+
+== comparison (exit 0)
+# Table 4 comparison (binary, UNSW-NB15 test set, 82,332 records)
+
+Headline run: `results/reproduce/2026-11-30_184941/stacking` (seed 42). Attack = positive (D14); FAR = FP/(FP+TN) (D15); AUC from the SVM decision function (D17). Paper values `paper-reported` (Table 4); ours `measured` from the run's `metrics.csv`.
+
+| Metric | Paper | Ours | Difference | Ours, test rows not copied from train |
+|---|---:|---:|---:|---:|
+| accuracy | 0.94 | 0.8651 | -0.0749 | 0.8606 |
+| precision | 0.96 | 0.8121 | -0.1479 | 0.8044 |
+| recall | 0.93 | 0.9824 | +0.0524 | 0.9811 |
+| f1 | 0.95 | 0.8891 | -0.0609 | 0.8840 |
+| auc | 0.99 | 0.9259 | -0.0641 | 0.9234 |
+| far | 0.052 | 0.2785 | +0.2265 | 0.2817 |
+
+| Count | Paper | Ours | Difference |
+|---|---:|---:|---:|
+| TP | 42,535 | 44,533 | +1,998 |
+| TN | 35,365 | 26,694 | -8,671 |
+| FN | 2,797 | 799 | -1,998 |
+| FP | 1,635 | 10,306 | +8,671 |
+
+Seed variation over 1 runs (seeds 42):
+
+| Metric | Mean | SD | Min | Max |
+|---|---:|---:|---:|---:|
+| accuracy | 0.8651 | nan | 0.8651 | 0.8651 |
+| precision | 0.8121 | nan | 0.8121 | 0.8121 |
+| recall | 0.9824 | nan | 0.9824 | 0.9824 |
+| f1 | 0.8891 | nan | 0.8891 | 0.8891 |
+| auc | 0.9259 | nan | 0.9259 | 0.9259 |
+| far | 0.2785 | nan | 0.2785 | 0.2785 |
+
+Baseline (same split and features):
+
+| Model | accuracy | precision | recall | f1 | auc | far |
+|---|---:|---:|---:|---:|---:|---:|
+| majority | 0.5506 | 0.5506 | 1.0000 | 0.7102 | 0.5000 | 1.0000 |
+| rf | 0.8675 | 0.8151 | 0.9821 | 0.8908 | 0.9658 | 0.2730 |
+| knn | 0.8667 | 0.8220 | 0.9673 | 0.8888 | 0.9342 | 0.2566 |
+| lr | 0.7720 | 0.7258 | 0.9418 | 0.8198 | 0.8695 | 0.4359 |
+Wrote results/reproduce/2026-11-30_184941/comparison
+
